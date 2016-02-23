@@ -1,6 +1,6 @@
 Maintainer: [@lwander](https://www.github.com/lwander)
 
-Note - this is mean to serve as a technical guide to the Kubernetes implementation. A more general walkthrough can (soon) be found on [spinnaker.io](http://spinnaker.io).
+Note - this is meant to serve as a technical guide to the Kubernetes implementation. A more general walkthrough can (soon) be found on [spinnaker.io](http://spinnaker.io).
 
 # Authentication
 
