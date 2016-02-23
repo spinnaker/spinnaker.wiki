@@ -9,6 +9,6 @@ The purpose of the below pages is twofold:
   * Amazon Web Services
   * Azure
   * Cloud Foundry
-  * Docker Registry
+  * [Docker Registry](https://github.com/spinnaker/spinnaker/wiki/Docker-Registry-Implementation).
   * Google Cloud Platform
   * [Kubernetes](https://github.com/spinnaker/spinnaker/wiki/Kubernetes-Implementation)
