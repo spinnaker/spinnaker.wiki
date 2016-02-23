@@ -1,0 +1,13 @@
+The purpose of the below pages is twofold:
+
+1. To explain how Spinnaker manipulates the underlying provider's constructs.
+
+2. To list past (and upcoming) commits that implement features necessary for the provider.
+
+# Providers
+
+  * [Amazon Web Services]( )
+  * [Azure]( )
+  * [Cloud Foundry]( )
+  * [Google Cloud Platform]( )
+  * [Kubernetes]( )
