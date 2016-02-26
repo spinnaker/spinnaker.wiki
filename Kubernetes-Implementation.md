@@ -27,3 +27,24 @@ The Kubernetes provider authenticates with any valid Kubernetes cluster using de
 The Docker Registry accounts referred to by the above configuration are also configured inside Clouddriver. The details of that implementation can be found [here](https://github.com/spinnaker/spinnaker/wiki/Docker-Registry-Implementation). The Docker authentication details (username, password, email, endpoint address), are read from each listed Docker Registry account, and configured as an [image pull secret](http://kubernetes.io/v1.1/docs/user-guide/images.html#specifying-imagepullsecrets-on-a-pod), implemented in [#285](https://github.com/spinnaker/clouddriver/pull/285). The `namespaces` field of the `dockerRegistry` subblock defaults to the full list of namespaces, and is used by the Kubernetes provider to determine which namespaces to register the image pull secrets with. Every created pod is given the full list of image pull secrets available to its containing namespace.
 
 The Kubernetes provider will periodically (every 30 seconds) attempt to fetch every provided namespace to see if the cluster is still reachable.
+
+# Server Groups
+
+Spinnaker Server Groups are Kubernetes [Replication Controllers](http://kubernetes.io/v1.1/docs/user-guide/replication-controller.html). This is a straightforward mapping since both represent sets of managed, identical, immutable computing resources. However, there are a few caveats:
+
+1. Replication Controllers manage [Pods](http://kubernetes.io/v1.1/docs/user-guide/pods.html), which unlike VMs, can house multiple container images with the promise that all images in a Pod will be collocated. Notice, the intent here is not to place all of your application's containers into a single pod, but to instead collocate containers that form a logical unit and benefit from sharing resources. Design patterns, and a more thorough explanation can be found [here](http://blog.kubernetes.io/2015/06/the-distributed-system-toolkit-patterns.html).
+
+2. Each Pod is in charge of managing it's own [health checks](http://kubernetes.io/v1.1/docs/user-guide/liveness/README.html), as opposed to the typical Spinnaker pattern of having health checks performed by Load Balancers.
+
+Below are the server group operations and their implementations.
+
+### Create Server Group
+
+* Clouddriver component: [#227](https://github.com/spinnaker/clouddriver/pull/227).
+
+* Deck component: [#1881](https://github.com/spinnaker/deck/pull/1881).
+
+This operation creates a Replication Controller with the specified containers and their respective configurations.
+
+
+# Load Balancers
