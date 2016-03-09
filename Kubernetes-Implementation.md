@@ -20,11 +20,11 @@ kubernetes:
           namespaces:    # optional list of namespaces this docker registry can deploy to
 ```
 
-Authentication is handled by the [Clouddriver](https://www.github.com/spinnaker/clouddriver) microservice, and was introduced by in [#214](https://github.com/spinnaker/clouddriver/pull/214), and refined in [#335](https://github.com/spinnaker/clouddriver/pull/335). 
+Authentication is handled by the [Clouddriver](https://www.github.com/spinnaker/clouddriver) microservice, and was introduced by in [#214](https://github.com/spinnaker/clouddriver/pull/214), and refined in [clouddriver/pull#335](https://github.com/spinnaker/clouddriver/pull/335). 
 
 The Kubernetes provider authenticates with any valid Kubernetes cluster using details found in a provided [kubeconfig file](http://kubernetes.io/v1.1/docs/user-guide/kubeconfig-file.html). By default, the kubeconfig file at `~/.kube/config` is used, unless the field `kubeconfigFile` is specified. The user, cluster, and singleton namespace are derived from the `current-context` field in the kubeconfig file, unless their respective fields are provided. If no namespace is found in either `namespaces` or in the `current-context` field of the kubeconfig file, then the value `["default"]` is used. Any namespaces that do not exist will be created.
 
-The Docker Registry accounts referred to by the above configuration are also configured inside Clouddriver. The details of that implementation can be found [here](https://github.com/spinnaker/spinnaker/wiki/Docker-Registry-Implementation). The Docker authentication details (username, password, email, endpoint address), are read from each listed Docker Registry account, and configured as an [image pull secret](http://kubernetes.io/v1.1/docs/user-guide/images.html#specifying-imagepullsecrets-on-a-pod), implemented in [#285](https://github.com/spinnaker/clouddriver/pull/285). The `namespaces` field of the `dockerRegistry` subblock defaults to the full list of namespaces, and is used by the Kubernetes provider to determine which namespaces to register the image pull secrets with. Every created pod is given the full list of image pull secrets available to its containing namespace.
+The Docker Registry accounts referred to by the above configuration are also configured inside Clouddriver. The details of that implementation can be found [here](https://github.com/spinnaker/spinnaker/wiki/Docker-Registry-Implementation). The Docker authentication details (username, password, email, endpoint address), are read from each listed Docker Registry account, and configured as an [image pull secret](http://kubernetes.io/v1.1/docs/user-guide/images.html#specifying-imagepullsecrets-on-a-pod), implemented in [clouddriver/pull#285](https://github.com/spinnaker/clouddriver/pull/285). The `namespaces` field of the `dockerRegistry` subblock defaults to the full list of namespaces, and is used by the Kubernetes provider to determine which namespaces to register the image pull secrets with. Every created pod is given the full list of image pull secrets available to its containing namespace.
 
 The Kubernetes provider will periodically (every 30 seconds) attempt to fetch every provided namespace to see if the cluster is still reachable.
 
@@ -34,17 +34,27 @@ Spinnaker Server Groups are Kubernetes [Replication Controllers](http://kubernet
 
 1. Replication Controllers manage [Pods](http://kubernetes.io/v1.1/docs/user-guide/pods.html), which unlike VMs, can house multiple container images with the promise that all images in a Pod will be collocated. Notice, the intent here is not to place all of your application's containers into a single pod, but to instead collocate containers that form a logical unit and benefit from sharing resources. Design patterns, and a more thorough explanation can be found [here](http://blog.kubernetes.io/2015/06/the-distributed-system-toolkit-patterns.html).
 
-2. Each Pod is in charge of managing it's own [health checks](http://kubernetes.io/v1.1/docs/user-guide/liveness/README.html), as opposed to the typical Spinnaker pattern of having health checks performed by Load Balancers.
+2. Each Pod is in charge of managing it's own [health checks](http://kubernetes.io/v1.1/docs/user-guide/liveness/README.html), as opposed to the typical Spinnaker pattern of having health checks performed by Load Balancers. The ability to add these to replication controllers was added in [clouddriver/pull#359](https://github.com/spinnaker/clouddriver/pull/395).
 
 Below are the server group operations and their implementations.
 
-### Create Server Group
+### Create
 
-* Clouddriver component: [#227](https://github.com/spinnaker/clouddriver/pull/227).
+* Clouddriver component: [clouddriver/pull#227](https://github.com/spinnaker/clouddriver/pull/227).
 
-* Deck component: [#1881](https://github.com/spinnaker/deck/pull/1881).
+* Deck components: 
+  * Ad-hoc creation [deck/pull#1881](https://github.com/spinnaker/deck/pull/1881). 
+  * Pipeline deploy stage: [deck/pull#2015](https://github.com/spinnaker/deck/pull/2015).
 
 This operation creates a Replication Controller with the specified containers and their respective configurations.
 
+### Clone
 
+* Clouddriver component: [clouddriver/pull#245](https://github.com/spinnaker/clouddriver/pull/245).
+
+* Deck component: [deck/pull#1950](https://github.com/spinnaker/deck/pull/1950).
+
+This operation takes a source Replication Controller as an argument, and creates it while overriding any attributes with the values provided in the request.
+
+### Resize
 # Load Balancers
