@@ -45,6 +45,7 @@ Below are the server group operations and their implementations.
 * Deck components: 
   * Ad-hoc creation [deck/pull#1881](https://github.com/spinnaker/deck/pull/1881). 
   * Pipeline deploy stage: [deck/pull#2015](https://github.com/spinnaker/deck/pull/2015).
+  * Pipeline find image stage: [deck/pull#2025](https://github.com/spinnaker/deck/pull/2025).
 
 This operation creates a Replication Controller with the specified containers and their respective configurations.
 
@@ -57,4 +58,18 @@ This operation creates a Replication Controller with the specified containers an
 This operation takes a source Replication Controller as an argument, and creates it while overriding any attributes with the values provided in the request.
 
 ### Resize
+
+* Clouddriver component: [clouddriver/pull#361](https://github.com/spinnaker/clouddriver/pull/361).
+
+* Deck components:
+  * Ad-hoc & pipeline stage: [deck/pull#2058](https://github.com/spinnaker/deck/pull/2058).
+
+This stage takes a source Replication Controller, and a target size (can be 0), and attempts to set the given Replication Controller to that size.
+
+### Enable/Disable
+
+* Clouddriver component: [clouddriver/pull#383](https://github.com/spinnaker/clouddriver/pull/383).
+
+* Deck component: _Coming Q1 2016_
+
 # Load Balancers
