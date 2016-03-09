@@ -17,16 +17,19 @@ dockerRegistry:
       username:     # optional username for authenticating with the registry
       password:     # optional password for authenticating with the registry
       email:        # optional email for authenticating with the registry
-      repositories: # required (at least 1) repository names to be found in this registry
+      repositories: # optional list of registries. if none configured, registry must support `/_catalog` endpoint
+      cacheThreads: # optional (default is 1) number of threads to cache registry contents across
 ```
 
 Authentication is handled by the [Clouddriver](https://www.github.com/spinnaker/clouddriver) microservice, and was introduced by in [#268](https://github.com/spinnaker/clouddriver/pull/268).
 
-Clouddriver authenticates itself following the [official specification](https://docs.docker.com/registry/spec/auth/token/). The motivation for storing the credentials here, rather than loading them from `~/.docker/config`, was to allow the user to segregate accounts with access to the same Registry, but with different sets of permissions.
+Clouddriver authenticates itself following the [official specification](https://docs.docker.com/registry/spec/auth/token/). The motivation for storing the credentials here, rather than loading them from `~/.docker/config`, was to allow the user to segregate accounts with access to the same Registry, but with different sets of permissions. 
 
 # Caching
 
 For each listed repository the full list of tags is fetched from the `/v2/<name>/tags/list` endpoint, and stored using the [Netflix CATS API](https://github.com/spinnaker/clouddriver/tree/master/cats). The images can then be fetched at clouddriver endpoint: `/dockerRegistry/images/find?q=<image:tag>&account=<account>` endpoint. If either parameter `q` or `account` is left blank, it is assumed to mean `*` (everything). This was implemented in [#282](https://github.com/spinnaker/clouddriver/pull/282).
+
+If the user omits the list of repositories they want to cache, the provider will attempt to retrieve every repository in the registry with the `_/catalog` endpoint at every cache cycle. If this endpoint is not supported, the provider will fail to start. When there are a very large number of repositories, it is recommended to set the `cacheThreads` count to something larger than 1. The caching will be split among all Clouddriver instances, so scale the `cacheThreads` accordingly.
 
 # Triggers
 
