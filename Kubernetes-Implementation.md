@@ -81,6 +81,57 @@ _Coming Q1 2016_
 ### Autoscaling
 
 _Coming Q2 2016_ - Will be implemented as [Horizontal Pod Autoscalers](http://kubernetes.io/v1.1/docs/user-guide/horizontal-pod-autoscaler.html).
+
 # Load Balancers
 
-In Spinnaker, Load Balancers are durable units of infrastructure used as the logical entry point to a set of instances. The (Service)[http://kubernetes.io/v1.1/docs/user-guide/services.html] resource
+In Spinnaker, Load Balancers are durable units of infrastructure used as the entry point to a set of instances. The [Service](http://kubernetes.io/v1.1/docs/user-guide/services.html) resource serves a similar function in a Kubernetes cluster, in addition to providing extra features such as service discovery. For this reason, Kubernetes Services are Spinnaker Load Balancers.
+
+Services forward traffic to any pods that have labels matching their label selector. More information on labels can be found [here](http://kubernetes.io/v1.1/docs/user-guide/labels.html). Since Spinnaker allows an `M:N` relationship between instances and load balancers, we roughly assign labels and selectors like so:
+
+```
+service:
+  name: service-a
+  selectors:
+    - load-balancer-service-a: true    # bound to pod-x, pod-y
+
+service:
+  name: service-b
+  selectors:
+    - load-balancer-service-b: true    # bound to pod-x
+
+pod:
+  name: pod-x
+  labels:
+    - load-balancer-service-a: true    # bound to service-a
+    - load-balancer-service-b: true    # bound to service-b
+
+pod:
+  name: pod-y
+  labels:
+    - load-balancer-service-a: true    # bound to service-a
+
+pod:
+  name: pod-z
+  labels:
+    - load-balancer-service-b: false   # bound to no services
+```
+
+In the above example, it is clear how an `M:N` relationship between Services and Pods exists. Furthermore, `pod-z` may not be serving traffic, but it can be re-enabled by changing the value of its first label to `true`.
+
+Below are the load balancer operations and their implementations.
+
+### Upsert
+
+* Clouddriver component: [clouddriver/pull#307](https://github.com/spinnaker/clouddriver/pull/307).
+
+* Deck component: [Deck/pull#1986](https://github.com/spinnaker/deck/pull/1986).
+
+Upsert either creates, or updates an existing load balancer. 
+
+## Destroy
+
+_Coming Q1 2016_
+
+# Security Groups
+
+_Coming Q1 2016_
