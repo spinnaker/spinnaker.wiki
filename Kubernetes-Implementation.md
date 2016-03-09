@@ -72,4 +72,15 @@ This stage takes a source Replication Controller, and a target size (can be 0), 
 
 * Deck component: _Coming Q1 2016_
 
+These stages take a source Replication Controller and either enable or disable traffic to them through their associated Services. The way the association with Services is maintained is explained in more detail in the below Load Balancers section.
+
+### Destroy
+
+_Coming Q1 2016_
+
+### Autoscaling
+
+_Coming Q2 2016_ - Will be implemented as [Horizontal Pod Autoscalers](http://kubernetes.io/v1.1/docs/user-guide/horizontal-pod-autoscaler.html).
 # Load Balancers
+
+In Spinnaker, Load Balancers are durable units of infrastructure used as the logical entry point to a set of instances. The (Service)[http://kubernetes.io/v1.1/docs/user-guide/services.html] resource
