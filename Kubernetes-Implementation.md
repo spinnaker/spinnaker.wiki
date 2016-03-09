@@ -28,7 +28,9 @@ The Docker Registry accounts referred to by the above configuration are also con
 
 The Kubernetes provider will periodically (every 30 seconds) attempt to fetch every provided namespace to see if the cluster is still reachable.
 
-# Server Groups
+# Infrastructure Operations
+
+## Server Groups
 
 Spinnaker Server Groups are Kubernetes [Replication Controllers](http://kubernetes.io/v1.1/docs/user-guide/replication-controller.html). This is a straightforward mapping since both represent sets of managed, identical, immutable computing resources. However, there are a few caveats:
 
@@ -82,7 +84,7 @@ _Coming Q1 2016_
 
 _Coming Q2 2016_ - Will be implemented as [Horizontal Pod Autoscalers](http://kubernetes.io/v1.1/docs/user-guide/horizontal-pod-autoscaler.html).
 
-# Load Balancers
+## Load Balancers
 
 In Spinnaker, Load Balancers are durable units of infrastructure used as the entry point to a set of instances. The [Service](http://kubernetes.io/v1.1/docs/user-guide/services.html) resource serves a similar function in a Kubernetes cluster, in addition to providing extra features such as service discovery. For this reason, Kubernetes Services are Spinnaker Load Balancers.
 
@@ -120,7 +122,7 @@ In the above example, it is clear how an `M:N` relationship between Services and
 
 Below are the load balancer operations and their implementations.
 
-### Upsert
+#### Upsert
 
 * Clouddriver component: [clouddriver/pull#307](https://github.com/spinnaker/clouddriver/pull/307).
 
@@ -128,10 +130,14 @@ Below are the load balancer operations and their implementations.
 
 Upsert either creates, or updates an existing load balancer. 
 
-## Destroy
+### Destroy
 
 _Coming Q1 2016_
 
-# Security Groups
+## Security Groups
 
 _Coming Q1 2016_
+
+# Caching and Presenting Infrastructure
+
+Clouddriver is in charge of caching all infrastructure for the accounts it manages. In order to scale Clouddriver while sharing the caching work, it is recommended to use the [Netflix CATS API](https://github.com/spinnaker/clouddriver/tree/master/cats). It allows the consumer of the API to define a number of "caching agents", identifiable by some ID string. Every 30 seconds, each agent will independently try to acquire a lock under its ID. The agent that gets the lock will cache the resources it has declared it is in charge of, and then give up the lock signifying that no other agents with that ID need to run, until the next cycle.
