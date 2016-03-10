@@ -21,4 +21,4 @@ The provider specification in `spinnaker-local.yml` is as follows:
     # You must also supply cf.account.username and cf.account.password through env properties
 ```
 
-> **NOTE**: You can simply add cf.account.username and cf.account.password here, or supply them as environment variables (e.g. **CF_ACCOUNT_USERNAME** or **CF_ACCOUNT_PASSWORD**).
+> **NOTE**: You can simply add `cf.account.username` and `cf.account.password` here, or supply them as environment variables (e.g. `CF_ACCOUNT_USERNAME` or `CF_ACCOUNT_PASSWORD`).
