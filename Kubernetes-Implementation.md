@@ -151,15 +151,23 @@ The initial caching work for Kubernetes was implemented here:
 * Instances, server groups, applications, clusters: [clouddriver/pull#276](https://github.com/spinnaker/clouddriver/pull/276).
 * Load balancers: [clouddriver/pull#312](https://github.com/spinnaker/clouddriver/pull/312).
 
-In order to allow for parts of the cache to be updated on demand, (it is nice to see a server group show up shortly after creation), additional work was done to support cache safe cache updates here [clouddriver/pull#290](https://github.com/spinnaker/clouddriver/pull/290). This alleviates the case following race condition
+In order to allow for parts of the cache to be updated on demand, (it is nice to see a server group show up shortly after creation), additional work was done to support cache safe cache updates here [clouddriver/pull#290](https://github.com/spinnaker/clouddriver/pull/290). This alleviates the case following race condition:
 
 ```
              _____________________________________________________________________             
             |                                  __                                 |
             |                                 |  |                                |
 <-----------+---------------------------------+--+--------------------------------+--------------------->
-     loadData() starts and         an on demand request starts             loadData() finishes, and 
+     loadData() starts and         onDemand(R) is started                  loadData() finishes, and 
      retrieves the state of        and immediately after writes            writes the state of resource
      resource R at time t0         the state of resource R at              R at time t0 (Bad!)
                                    time t1
 ```
+
+Since `loadData()` is in charge of reading and storing far more data than a single `onDemand(R)` update, this is a pretty common race condition. 
+
+Deck is in charge of presenting the data retrieved from the cache, and the relevant work can be found here:
+
+* Instance details: [deck/pull#1956](https://github.com/spinnaker/deck/pull/1956).
+* Server group details: [deck/pull#1942](https://github.com/spinnaker/deck/pull/1942).
+* Load balancer details: [deck/pull#1986](https://github.com/spinnaker/deck/pull/1986).
