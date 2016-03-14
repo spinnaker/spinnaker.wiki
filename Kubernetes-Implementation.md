@@ -20,7 +20,7 @@ kubernetes:
           namespaces:    # optional list of namespaces this docker registry can deploy to
 ```
 
-Authentication is handled by the [Clouddriver](https://www.github.com/spinnaker/clouddriver) microservice, and was introduced by in [#214](https://github.com/spinnaker/clouddriver/pull/214), and refined in [clouddriver/pull#335](https://github.com/spinnaker/clouddriver/pull/335). 
+Authentication is handled by the [Clouddriver](https://www.github.com/spinnaker/clouddriver) microservice, and was introduced by in [clouddriver/pull#214](https://github.com/spinnaker/clouddriver/pull/214), and refined in [clouddriver/pull#335](https://github.com/spinnaker/clouddriver/pull/335). 
 
 The Kubernetes provider authenticates with any valid Kubernetes cluster using details found in a provided [kubeconfig file](http://kubernetes.io/v1.1/docs/user-guide/kubeconfig-file.html). By default, the kubeconfig file at `~/.kube/config` is used, unless the field `kubeconfigFile` is specified. The user, cluster, and singleton namespace are derived from the `current-context` field in the kubeconfig file, unless their respective fields are provided. If no namespace is found in either `namespaces` or in the `current-context` field of the kubeconfig file, then the value `["default"]` is used. Any namespaces that do not exist will be created.
 
