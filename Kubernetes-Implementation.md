@@ -12,9 +12,9 @@ kubernetes:
   accounts:              # list of kubernetes accounts
     - name:              # required unique name for this account
       kubeconfigFile:    # optional location of the kube config file
-      namespaces:        # optional list of namespace to manage
+      namespaces:        # optional list of namespaces to manage
       user:              # optional user to authenticate as that must exist in the provided kube config file
-      cluster:           # optional cluster to connect to that must exist in the provdied kube config file
+      cluster:           # optional cluster to connect to that must exist in the provided kube config file
       dockerRegistries:  # required (at least 1) docker registry accounts used as a source of images
         - accountName:   # required name of the docker registry account
           namespaces:    # optional list of namespaces this docker registry can deploy to
