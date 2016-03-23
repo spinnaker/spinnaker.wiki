@@ -19,6 +19,8 @@ dockerRegistry:
       email:        # optional email for authenticating with the registry
       repositories: # optional list of registries. if none configured, registry must support `/_catalog` endpoint
       cacheThreads: # optional (default is 1) number of threads to cache registry contents across
+      clientTimeoutMillis: # optional (default is 1 minute) time before the registry connection times out
+      paginateSize: # optional (default is 100) number of entries to request from /_catalog at a time
 ```
 
 Authentication is handled by the [Clouddriver](https://www.github.com/spinnaker/clouddriver) microservice, and was introduced by in [clouddriver/pull#268](https://github.com/spinnaker/clouddriver/pull/268).
