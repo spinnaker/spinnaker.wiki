@@ -72,17 +72,28 @@ This stage takes a source Replication Controller, and a target size (can be 0), 
 
 * Clouddriver component: [clouddriver/pull#383](https://github.com/spinnaker/clouddriver/pull/383).
 
-* Deck component: _Coming Q1 2016_
+* Deck components:
+  * Ad-hoc & pipeline stage: [deck/pull#2079](https://github.com/spinnaker/deck/pull/2079).
 
-These stages take a source Replication Controller and either enable or disable traffic to them through their associated Services. The way the association with Services is maintained is explained in more detail in the below Load Balancers section.
+These stages take a source Replication Controller and either enable or disable traffic to them through their associated Services. The way the association with Services is maintained is explained in more detail in the below Load Balancers section. 
+
+Since rollback (disabling a newer server group in favor of an older one) is built on top of the enable/disable primitives, rolling back was enabled simply by providing Orca (the orchestration engine) the names of the two server groups to operate on.
 
 ### Destroy
 
-_Coming Q1 2016_
+* Clouddriver component: [clouddriver/pull#423](https://github.com/spinnaker/clouddriver/pull/423).
+
+* Deck components:
+  * Ad-hoc deletion: [deck/pull#2101](https://github.com/spinnaker/deck/pull/2101).
+  * Pipeline stage: [deck/pull#2120](https://github.com/spinnaker/deck/pull/2120).
 
 ### Autoscaling
 
 _Coming Q2 2016_ - Will be implemented as [Horizontal Pod Autoscalers](http://kubernetes.io/v1.1/docs/user-guide/horizontal-pod-autoscaler.html).
+
+### Health checking
+
+Orca (the orchestration engine) decides whether or not a step has succeeded by checking the health states of the instances it is operating on. For example, a "disable" stage will not complete until all instances being disabled report their health as "OutOfService". Each instance reports its health as a set of objects reporting both their state (i.e. `Healthy`, `Down`, `OutOfService`, etc...), as well as the source of that health state. The Spinnaker Kubernetes provider provides three sources of health for a single Pod, either `KubernetesService`, `KubernetesPod`, and `KubernetesContainer`. The way each of these sources is determined as healthy is described in [clouddriver/pull#446](https://github.com/spinnaker/clouddriver/pull/446). Not all sources are used during each stage to determine success, instead, only the ones specified by Deck in `interestingHealthProviderNames` are considered. For example: during a "disable" stage, the only relevant health metric is whether or not a Pod is registered with a given service, so `KubernetesService` is provided as the interesting health provider. This is implemented in [deck/pull#2016].
 
 ## Load Balancers
 
@@ -132,11 +143,25 @@ Upsert either creates, or updates an existing load balancer.
 
 ### Destroy
 
-_Coming Q1 2016_
+* Clouddriver component: [clouddriver/pull#424](https://github.com/spinnaker/clouddriver/pull/424).
+
+* Deck component: [deck/pull#2101](https://github.com/spinnaker/deck/pull/2101).
 
 ## Security Groups
 
-_Coming Q1 2016_
+Security groups are represented as [Ingress resources](http://kubernetes.io/docs/user-guide/ingress/). It is important to note, if you do not have an underlying [ingress controller](http://kubernetes.io/docs/user-guide/ingress/#ingress-controllers) for you Kubernetes installation, you will have to write one. 
+
+### Upsert
+
+* Clouddriver component: [clouddriver/pull#449](https://github.com/spinnaker/clouddriver/pull/449).
+
+* Deck component: [deck/pull#2114](https://github.com/spinnaker/deck/pull/2114).
+
+### Destroy
+
+* Clouddriver component: [clouddriver/pull#466](https://github.com/spinnaker/clouddriver/pull/466).
+
+* Deck component: [deck/pull#2138](https://github.com/spinnaker/deck/pull/2138).
 
 # Caching and Presenting Infrastructure
 
