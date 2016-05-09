@@ -39,3 +39,14 @@ saml:
     roles: googleGroups
 ```
 
+## Deck Changes
+Deck has a few small changes as well to get the UI login flow going too. In your `settings.js` file:
+
+```
+window.spinnakerSettings = {
+  gateUrl: ... // change to HTTPS as necessary
+  authEnabled: true,
+  authEndpoint: gateUrl + '/auth/user',
+  // ... the rest
+}
+```
