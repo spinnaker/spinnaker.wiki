@@ -21,7 +21,7 @@ BLAHBLAH"
 Changes required:
 * `requireAuthentication` is no longer supported. Authentication is always required when SAML is configured.
 * `url` and `certificate` have merged into `metadataUrl`, which is the URL endpoint of the Identity Provider's metadata.xml file
-* `keystore` must be a file on the classpath. 
+* `keystore` must now be prefixed with `file:` if the file is not on the classpath. 
 * `redirectHostname` is used to construct the redirect endpoint sent to the IdP.
 
 An example of a newly migrated configuration:
@@ -30,7 +30,7 @@ An example of a newly migrated configuration:
 saml:
   enabled: true
   metadataUrl: https://my.saml.provider.com/sso/saml/metadata
-  keyStore: keystore.jks
+  keyStore: file:/path/to/my/keystore.jks
   keyStorePassword: hunter2
   keyStoreAliasName: server
   issuerId: spinnaker.prod
