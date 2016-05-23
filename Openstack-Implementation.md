@@ -14,9 +14,6 @@ TODO: v2 vs. v3 authentication?
 # Infrastructure Operations
 
 ## Server Groups
-Openstack has a concept Clusters that maps quite well to Spinnaker Server Groups.
-
-A Cluster is a group of logical objects, each of which is called a Node in Senlin’s terminology. A cluster can contain zero or more nodes. A cluster has a profile_id property that specifies which Profile to use when new nodes are created as members the cluster.
 
 ### Create
 
