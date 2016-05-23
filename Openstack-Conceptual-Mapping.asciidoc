@@ -1,0 +1,110 @@
+Maintainer: *@target.com
+
+== Openstack - Clouddriver Concepts
+
+Clouddriver has a set of interfaces. The idea is to map Openstack concepts onto this model to get maximum support when plugging into the rest of spinnaker.
+The following table covers this. To consume the table, remember that Openstack Stacks map 1-to-1 with Spinnaker server groups.
+
+.Clouddriver/Openstack relationships
+[cols="2,2a,5a"]
+|===
+| Clouddriver object | Details | Openstack object
+
+|`Account`
+|contains:
+
+* openstack account details (username, password, url, etc)
+
+|Openstack account
+
+|`Project`
+|contains:
+
+* 0..N Applications
+
+|A logical grouping for categorization and dashboard purposes.
+
+|`Application`
+|contains:
+
+* Name
+* Email
+* Repo type (github, stash, etc)
+* Repo project
+* Rep name
+* description
+* Pipelines
+** Triggers - trigger the pipeline (optional)
+** Stages - sequence of events to execute in pipeline
+* 0..N `Cluster`
+* 1..N `Account`
+
+|A single application found on github. e.g. hello-world-v1. Each cluster is comprised of server groups, each of which can belong to a different region.
+NOTE: There is nothing Openstack specific about an application.
+
+|`Cluster`
+|contains:
+
+* 0..N `ServerGroup`
+
+|An application comprised of ServerGroups logically grouped together by account.
+This is NOT enough for an ACTUAL deployed instance inside Openstack.
+This is an aggregation of server groups (see below).
+NOTE: There is nothing Openstack specific about a cluster.
+
+|`ServerGroup`
+|contains:
+
+* 1..N `Instance`
+* 1..N `LoadBalancer`
+* 0..N `SecurityGroup`
+* 1 region
+* 1..N Openstack network
+* 1 flavor
+* 0..N launchConfig (advanced ServerGroup options mostly for autoscaling)
+* 1 Openstack Account
+* 1 Openstack Stack
+
+|The basic unit of work. This represents a heat stack created via a template:
+
+* Validate template - heat
+* Create stack - heat
+* List security groups - nova
+* List regions - keystone v3
+* List flavors - nova
+* List images - glance
+
+|`LoadBalancer`
+|contains:
+
+* load balancer pool definition
+
+|Use the neutron api to create, update, list, and delete load balancers.
+
+|`SecurityGroup`
+|contains:
+
+* 0..N `ServerGroup`
+
+|Use the nova security group api. http://www.openstack4j.com/learn/compute/sgrules
+
+|`Instance`
+|contains:
+
+* 0..N `ServerGroup`
+* 0..1 zone
+
+|Number of scaled instances of an app, whether blue/green/none type. These are created
+automatically when a server group is created. Use the nova servers api for getting
+instances. http://www.openstack4j.com/learn/compute/servers/
+
+|`Region`
+|contains:
+
+* Region name
+
+The region in which the instances of this server group are known to exist.
+Use the keystone api to select possible regions. In V3 you can list regions,
+in V2 you cannot.
+http://www.openstack4j.com/learn/identity/identity-v2/#regions
+http://www.openstack4j.com/learn/identity/identity-v3/#regions
