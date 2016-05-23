@@ -1,6 +1,6 @@
 Maintainer: *@target.com
 
-== Openstack - Clouddriver Concepts
+== Openstack - Clouddriver Concepts (Draft)
 
 Clouddriver has a set of interfaces. The idea is to map Openstack concepts onto this model to get maximum support when plugging into the rest of spinnaker.
 The following table covers this. To consume the table, remember that Openstack Stacks map 1-to-1 with Spinnaker server groups.
