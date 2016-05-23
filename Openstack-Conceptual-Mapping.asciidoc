@@ -1,19 +1,19 @@
-Maintainer: *@target.com
+Maintainer: <*@target.com>
 
-== Openstack - Clouddriver Concepts (Draft)
+== Openstack - Clouddriver Concepts
 
-Clouddriver has a set of interfaces. The idea is to map Openstack concepts onto this model to get maximum support when plugging into the rest of spinnaker.
+Clouddriver has a set of interfaces. The idea is to map Openstack concepts onto this model to get maximum support when plugging into the rest of Spinnaker.
 The following table covers this. To consume the table, remember that Openstack Stacks map 1-to-1 with Spinnaker server groups.
 
 .Clouddriver/Openstack relationships
 [cols="2,2a,5a"]
 |===
-| Clouddriver object | Details | Openstack object
+| Spinnaker object | Details | Openstack object
 
 |`Account`
 |contains:
 
-* openstack account details (username, password, url, etc)
+* Openstack account details (username, password, url, etc)
 
 |Openstack account
 
@@ -27,84 +27,72 @@ The following table covers this. To consume the table, remember that Openstack S
 |`Application`
 |contains:
 
-* Name
-* Email
-* Repo type (github, stash, etc)
-* Repo project
-* Rep name
-* description
-* Pipelines
-** Triggers - trigger the pipeline (optional)
-** Stages - sequence of events to execute in pipeline
 * 0..N `Cluster`
 * 1..N `Account`
 
-|A single application found on github. e.g. hello-world-v1. Each cluster is comprised of server groups, each of which can belong to a different region.
+|A logical grouping of tiers that together form an application. For example you could create an application
+with a Openstack cluster, an AWS cluster, and a GCE cluster. Each cluster is comprised of server groups.
 NOTE: There is nothing Openstack specific about an application.
 
 |`Cluster`
 |contains:
 
 * 0..N `ServerGroup`
+* 1 `Account`
 
-|An application comprised of ServerGroups logically grouped together by account.
-This is NOT enough for an ACTUAL deployed instance inside Openstack.
-This is an aggregation of server groups (see below).
+|A cluster is an aggregation of server groups grouped together by account. For example, you could create
+a cluster with a Redis server group, a JVM server group, and a Cassandra server group.
 NOTE: There is nothing Openstack specific about a cluster.
 
 |`ServerGroup`
 |contains:
 
 * 1..N `Instance`
-* 1..N `LoadBalancer`
-* 0..N `SecurityGroup`
-* 1 region
-* 1..N Openstack network
-* 1 flavor
-* 0..N launchConfig (advanced ServerGroup options mostly for autoscaling)
-* 1 Openstack Account
-* 1 Openstack Stack
+* 0..N `LoadBalancer`
+* 1..N `SecurityGroup`
+* 1 `Region`
+* 1..N `Network`
+* 1 `Flavor`
+* 1 `Account`
 
-|The basic unit of work. This represents a heat stack created via a template:
+|The basic unit of work. This is created via a Heat Orchestration Template (HOT)
+that creates an Openstack stack based on the aforementioned template.
 
-* Validate template - heat
-* Create stack - heat
-* List security groups - nova
-* List regions - keystone v3
-* List flavors - nova
-* List images - glance
+TODO: Add more description about HOT and stacks here.
 
 |`LoadBalancer`
 |contains:
 
-* load balancer pool definition
+* Openstack load balancer pool definition
 
-|Use the neutron api to create, update, list, and delete load balancers.
+|Used to create, update, list, and delete load balancers.
+Note: this will target software load balancers such as haproxy.
 
 |`SecurityGroup`
-|contains:
+|can be associated with:
 
 * 0..N `ServerGroup`
 
-|Use the nova security group api. http://www.openstack4j.com/learn/compute/sgrules
+|Represents and Openstack security group.
 
 |`Instance`
-|contains:
+|is associated with:
 
-* 0..N `ServerGroup`
-* 0..1 zone
+* 1 `ServerGroup`
+* 0..1 zone???
 
-|Number of scaled instances of an app, whether blue/green/none type. These are created
-automatically when a server group is created. Use the nova servers api for getting
-instances. http://www.openstack4j.com/learn/compute/servers/
+|TODO: can server groups have their instances associated to zones?
+
+Number of scaled instances of an app, whether blue/green/none type. These are created
+automatically when a server group is created.
 
 |`Region`
 |contains:
 
 * Region name
 
-The region in which the instances of this server group are known to exist.
+|The region in which the instances of this server group are known to exist.
 Use the keystone api to select possible regions. In V3 you can list regions,
 in V2 you cannot.
-http://www.openstack4j.com/learn/identity/identity-v2/#regions
-http://www.openstack4j.com/learn/identity/identity-v3/#regions
+
+
